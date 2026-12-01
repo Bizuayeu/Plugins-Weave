@@ -84,7 +84,7 @@ ConsiderateCoder/
 - [`commands/dig.md`](commands/dig.md) — 意図が固まる前の深掘りインタビュー（隠れた前提・未検討リスクの掘り起こし）
 - [`commands/refactor.md`](commands/refactor.md) — 振る舞いを変えずにコードと文書を診断し、裁可を経て一単位ずつ整えるリファクタリング
 - [`skills/dev-rules/SKILL.md`](skills/dev-rules/SKILL.md) — Clean Architecture・TDD Flow・3-Strike Rule・Decision Priority を定める開発規範（orchestrator / worker へ起動時に全文注入される）
-- [`scripts/watchdog.sh`](scripts/watchdog.sh) — bg 起動時の死活監視スクリプト（対象リポの書き込み沈黙を検知して STALLED を発報）
+- [`scripts/watchdog.sh`](scripts/watchdog.sh) — bg 起動時の死活監視スクリプト（worker が書く dir の書き込み沈黙を検知して STALLED を発報し、寿命 29 分で自分で終わる）
 - [`skills/ops-rules/SKILL.md`](skills/ops-rules/SKILL.md) — デプロイ・セキュリティ・コスト・LLM 統合防御のチェックリスト
 - [`templates/outsource-report.template.html`](templates/outsource-report.template.html) — 検収レポート & 理解度クイズ & 二次計画の自己完結 HTML 雛形
 - [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) — プラグインマニフェスト

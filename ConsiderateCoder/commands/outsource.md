@@ -82,11 +82,13 @@ orchestrator へ渡す最初のブリーフを、`${CLAUDE_PLUGIN_ROOT}/agents/o
 
 1. `run_in_background: true` で orchestrator を起動する
 2. 同梱の `scripts/watchdog.sh` を Monitor で張る：
-   `bash <plugin>/scripts/watchdog.sh <対象リポ>[,<対象リポ2>...] 1200 60`（persistent: true。書き込み沈黙 20 分で STALLED を 1 行発報して exit。マルチリポ委任はカンマ区切りで単一の監視に束ねる）
+   `bash <plugin>/scripts/watchdog.sh <worker が書く dir>[,<dir>...] 1200 60`（Monitor の `timeout_ms` は上限の 1800000。書き込み沈黙 20 分で STALLED を 1 行発報して exit。マルチリポ委任はカンマ区切りで単一の監視に束ねる）
    - 閾値の既定は 20 分。worker の初動（検分・思考）はファイルを書かないため、15 分では偽陽性が出る（実測）
+   - 見張るのは worker が書く dir だけにする。重みやデータを抱えた木の全体を渡すと 1 回の走査が数分かかり、`SLOW_SCAN` が 1 行出る。出たら dir を絞って張り直す
+   - 寿命の既定は 29 分（第 4 引数）。Monitor の上限 30 分より先に `ENDED` を 1 行出して自分で終わるので、委任が続いていれば張り直す。Windows の Git Bash では Monitor の時間切れも TaskStop も bash の木を止めないため、自分で終わらない見張りは張り直すたびに重なる
 3. **二段判定**：STALLED はエージェントの死ではない。① watchdog がファイル沈黙を検知 → ② `TaskOutput`（block=false）で生死を実測 → running なら静観して watchdog を張り直す／failed なら ③ `SendMessage` で「物証ベースの現状＋残作業＋直ちに worker を同期起動せよ」を添えて蘇生する（transcript から再開される）
 4. bg でも完了通知・failed 通知は届く（実測）。ただし通知に依存せず、届かない場合も watchdog → ファイル物証回収で拾える構えを保つ
-5. orchestrator 完了後は Monitor を TaskStop で止める
+5. orchestrator 完了後は Monitor を TaskStop で止める（Windows では bash の木が残ることがあるが、寿命で 29 分以内に終わる）
 
 いずれの方式でも、ワーカーへの采配・物証レビュー・進捗管理は orchestrator が担い、communicator は三部構成の報告（完了したこと／物証／上申事項）を受け取る。orchestrator 配下の **worker 起動は常に同期のみ**（orchestrator.md の運用律）——bg が許されるのは communicator→orchestrator の一段だけである。
 

@@ -2,6 +2,21 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.9.1] - 2026-12-01
+
+### Fixed
+
+- `scripts/watchdog.sh` が自分で終わるようになった。寿命（第 4 引数、既定 1740 秒＝Monitor の上限 30 分の内側）が
+  尽きたら `ENDED` を 1 行出して exit する。Windows の Git Bash では Monitor の時間切れも TaskStop も bash の木を
+  止めず、30 分ごとに張り直した 13 時間で見張りが 26 組残り、それぞれが大きな作業木を毎分走査し続けていた
+- 1 回の走査が interval より長ければ `SLOW_SCAN` を 1 回だけ出す（見張る dir を worker が書く所に絞る合図）
+- 閾値・間隔・寿命が整数の秒でなければ、名前と値を示して exit 2 で止める（unset と空は既定のまま）
+
+### Changed
+
+- `/outsource` Phase 3b：見張る dir は worker が書く所だけにする。Monitor の `timeout_ms` は上限の 1800000 で張り、
+  `ENDED` が出たら張り直す（Monitor に無い `persistent: true` の記述を外した）
+
 ## [1.9.0] - 2026-11-12
 
 ### Changed
