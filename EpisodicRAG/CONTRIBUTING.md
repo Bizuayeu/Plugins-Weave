@@ -22,7 +22,7 @@ EpisodicRAGプラグインの開発に興味を持っていただき、ありが
 4. [プルリクエストの作成](#プルリクエストの作成)
 5. [コーディング規約](#コーディング規約)
 6. [テスト](#テスト)
-7. [開発ツール](#開発ツール-v410) - フッターチェッカー、リンクチェッカー *(v4.1.0+)*
+7. [開発ツール](#開発ツール-v410) - リンクチェッカー *(v4.1.0+)*
 8. [永続化パス](#永続化パス-v520) *(v5.2.0+)*
 9. [ドキュメント](#ドキュメント)
 10. [サポート](#サポート)
@@ -348,41 +348,6 @@ Total time: 0.5s
 No issues identified.
 ```
 
-### フッターチェッカー（check_footer.py）
-
-各ドキュメントのフッターが `.claude/_footer.md` で定義された形式と一致しているかを検証します。
-
-```bash
-cd plugins-weave/EpisodicRAG/scripts
-
-# チェック実行
-python -m tools.check_footer
-
-# 自動修正
-python -m tools.check_footer --fix
-
-# サマリーのみ表示
-python -m tools.check_footer --quiet
-```
-
-**出力例**:
-```text
-Checking files in: docs/
-
-OK (3):
-  docs/README.md
-  docs/dev/ARCHITECTURE.md
-  docs/dev/DESIGN_DECISIONS.md
-
-MISSING (1):
-  docs/user/NEW_FILE.md
-
-MISMATCH (1):
-  docs/user/OLD_FILE.md
-
-Summary: 3 OK, 1 MISSING, 1 MISMATCH
-```
-
 ### リンクチェッカー（link_checker.py）
 
 Markdownファイル内の相対リンク、アンカーリンク、複合リンクを検証します。
@@ -450,11 +415,10 @@ python -m tools.validate_json config.json --check-paths
 
 ```bash
 cd plugins-weave/EpisodicRAG/scripts
-python -m tools.check_footer --quiet
-python -m tools.link_checker ../docs --quiet
+python -m tools.link_checker ../docs --errors-only
 ```
 
-両ツールがエラーなく完了することを確認してください。
+エラーなく完了することを確認してください。
 
 ---
 

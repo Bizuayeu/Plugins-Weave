@@ -11,11 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 目次 / Table of Contents
 
-- [v5.x](#5112---2026-12-11)
+- [v5.x](#5113---2026-12-11)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x以前)](#archive-v2x-and-earlier)
 - [バージョニング規則](#バージョニング規則)
+
+---
+
+## [5.11.3] - 2026-12-11
+
+使われていなかったフッターの検査の道具を退役させる。
+
+### Removed
+
+- **`scripts/tools/check_footer.py` とそのテスト** — `.claude/_footer.md` はフッターの正典だけを持ち、適用先の一覧を持たない（以前に簡素化した）ので、5.11.2 で探索先を直しても検査は `0/0 files OK` になり、何も見ないまま通っていた。何も検査しない道具が「通った」と読まれるのを止めるため、道具とテスト、`CONTRIBUTING.md` / `CONTRIBUTING.en.md` の節と Pre-commit の手順、構成図とテストの一覧から外した。Pre-commit の手順に残る `link_checker` の引数は、道具に無い `--quiet` を `--errors-only` に直した。`_footer.md` は正典として残す（過去の版は git の履歴にある）
 
 ---
 

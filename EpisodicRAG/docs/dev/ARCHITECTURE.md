@@ -214,7 +214,6 @@ scripts/
 │       └── file_manager.py          # ProvisionalFileManager
 │
 ├── tools/                           # 開発ツール (v4.1.0+)
-│   ├── check_footer.py              # フッター一貫性チェッカー
 │   ├── link_checker.py              # Markdownリンクチェッカー
 │   └── validate_json.py             # config JSON スキーマ検証
 │

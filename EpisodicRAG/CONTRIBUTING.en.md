@@ -23,7 +23,7 @@ This document explains how to set up the development environment, test code chan
 4. [Creating Pull Requests](#creating-pull-requests)
 5. [Coding Standards](#coding-standards)
 6. [Testing](#testing)
-7. [Development Tools](#development-tools-v410) - Footer Checker, Link Checker *(v4.1.0+)*
+7. [Development Tools](#development-tools-v410) - Link Checker *(v4.1.0+)*
 8. [Persistent Path](#persistent-path-v520) *(v5.2.0+)*
 9. [Documentation](#documentation)
 10. [Support](#support)
@@ -404,41 +404,6 @@ Total time: 0.5s
 No issues identified.
 ```
 
-### Footer Checker (check_footer.py)
-
-Verifies that each document's footer matches the format defined in `.claude/_footer.md`.
-
-```bash
-cd plugins-weave/EpisodicRAG/scripts
-
-# Run check
-python -m tools.check_footer
-
-# Auto-fix
-python -m tools.check_footer --fix
-
-# Show summary only
-python -m tools.check_footer --quiet
-```
-
-**Example output**:
-```text
-Checking files in: docs/
-
-OK (3):
-  docs/README.md
-  docs/dev/ARCHITECTURE.md
-  docs/dev/DESIGN_DECISIONS.md
-
-MISSING (1):
-  docs/user/NEW_FILE.md
-
-MISMATCH (1):
-  docs/user/OLD_FILE.md
-
-Summary: 3 OK, 1 MISSING, 1 MISMATCH
-```
-
 ### Link Checker (link_checker.py)
 
 Validates relative links, anchor links, and composite links within Markdown files.
@@ -506,11 +471,10 @@ Before committing documentation changes, run the following:
 
 ```bash
 cd plugins-weave/EpisodicRAG/scripts
-python -m tools.check_footer --quiet
-python -m tools.link_checker ../docs --quiet
+python -m tools.link_checker ../docs --errors-only
 ```
 
-Ensure both tools complete without errors.
+Ensure it completes without errors.
 
 ---
 

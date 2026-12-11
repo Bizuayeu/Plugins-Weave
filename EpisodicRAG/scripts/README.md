@@ -40,7 +40,6 @@ scripts/
 │   └── config/       # DigestConfig（Facade）
 ├── interfaces/       # エントリーポイント
 ├── tools/            # 開発ツール
-│   ├── check_footer.py    # フッターチェック
 │   ├── link_checker.py    # リンク検証
 │   └── validate_json.py   # JSON検証
 └── test/             # テスト

@@ -12,11 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Table of Contents
 
-- [v5.x](#5112---2026-12-11)
+- [v5.x](#5113---2026-12-11)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x and earlier)](#archive-v2x-and-earlier)
 - [Versioning Rules](#versioning-rules)
+
+---
+
+## [5.11.3] - 2026-12-11
+
+Retire the footer checker, which was not checking anything.
+
+### Removed
+
+- **`scripts/tools/check_footer.py` and its tests** — `.claude/_footer.md` holds only the canonical footer and no list of target files (it was simplified earlier), so even after 5.11.2 fixed its default location the check reported `0/0 files OK` and passed without looking at anything. To stop a check that inspects nothing from reading as a pass, the tool, its tests, the sections and the pre-commit step in `CONTRIBUTING.md` / `CONTRIBUTING.en.md`, and the entries in the structure diagrams and test list are removed. In the pre-commit step that remains, the `link_checker` flag `--quiet`, which the tool does not have, is now `--errors-only`. `_footer.md` stays as the canonical footer (earlier versions remain in the git history)
 
 ---
 
