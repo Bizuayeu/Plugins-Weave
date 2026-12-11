@@ -455,6 +455,32 @@ Examples: W0001_CognitiveArchitecture.txt
 
 > **v4.0.0+**: `trusted_external_paths` is a whitelist for external path access. Explicit registration is required when using external paths (such as `identity_file_path`).
 
+### wakeup.config.json
+**Location**: `/mnt/skills/user/wakeup/wakeup.config.json`
+
+Configuration file for the `@wakeup` skill (the claude.ai session-start engine). It has a fixed generic name and injects `repo`, `load_files`, `directive_path`, and so on. The name stays generic with no persona name in it; all persona-specific values are supplied through this config.
+
+> 📖 Details: [wakeup/SKILL.md](skills/wakeup/SKILL.md)
+
+### wakeup Terminology
+
+#### Startup Directive
+**Definition**: The md file describing the persona-loading policy that `@wakeup` applies at session start.
+
+- Pointed to by `directive_path` in `wakeup.config.json` (same directory as the config, i.e. the root). The file name is arbitrary.
+
+#### Read PAT
+**Definition**: A read-only fine-grained Personal Access Token used to load public memory and to reference the Private repo.
+
+- Authentication is required even for public repos, because unauthenticated API calls exhaust the rate limit on claude.ai's shared IPs. Use it only in the Authorization header; never put it in a URL.
+
+#### Write PR Flow
+**Definition**: How memory is written back. Instead of pushing directly to the default branch, changes go to a `claude/*` branch → PR → merged by a human.
+
+- The write-capable PAT is issued by a write collaborator who is not an admin (an admin token bypasses branch protection).
+
+> 📖 Details: [wakeup/SKILL.md](skills/wakeup/SKILL.md#セキュリティ規律)
+
 ---
 
 ## Developer Reference

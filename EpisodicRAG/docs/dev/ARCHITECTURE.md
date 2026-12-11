@@ -26,14 +26,26 @@
 
 ```text
 # 永続化パス（v5.2.0+、プラグイン更新で消えない）
-~/.claude/plugins/.episodicrag/
+~/.claude/plugins/.episodicrag/          # base_dir（既定）
 ├── config.json                          # 設定ファイル（@digest-setupで生成）
-└── last_digest_times.json               # Digest処理時刻
+├── last_digest_times.json               # Digest処理時刻
+└── data/                                # データ（@digest-setupで作成、config.jsonで変更可）
+    ├── Loops/                           # Loopファイル配置先
+    ├── Digests/                         # Digest出力先
+    │   ├── 1_Weekly/
+    │   │   ├── W0001_タイトル.txt       # RegularDigest
+    │   │   └── Provisional/             # 次回確定用
+    │   ├── 2_Monthly/ ... 8_Centurial/  # 同様の構造
+    │   └── (各階層にProvisional/あり)
+    └── Essences/                        # GrandDigest配置先
+        ├── GrandDigest.txt
+        └── ShadowGrandDigest.txt
 
 # プラグイン本体
-~/.claude/plugins/EpisodicRAG/
+~/.claude/plugins/marketplaces/plugins-weave/EpisodicRAG/
+├── .claude/
+│   └── CLAUDE.md                        # AIエージェント向け指示
 ├── .claude-plugin/
-│   ├── CLAUDE.md                        # AIエージェント向け指示
 │   ├── config.template.json             # 設定テンプレート
 │   ├── last_digest_times.template.json  # Digest時刻テンプレート
 │   ├── GrandDigest.template.txt         # GrandDigest初期化テンプレート
@@ -45,6 +57,7 @@
 │   ├── digest-auto/SKILL.md             # システム状態確認スキル
 │   ├── digest-setup/SKILL.md            # 初期セットアップスキル
 │   ├── digest-config/SKILL.md           # 設定変更スキル
+│   ├── wakeup/SKILL.md                  # claude.ai 起動時の長期記憶ロードスキル
 │   └── shared/                          # 共通コンポーネント
 │       └── _implementation-notes.md     # 実装ノート
 ├── commands/
@@ -60,17 +73,6 @@
 │   ├── interfaces/                      # エントリーポイント
 │   │   └── config_cli.py                # 設定CLI
 │   └── test/                            # テスト（CIバッジ参照）
-├── data/                                # Plugin内データ（@digest-setupで作成）
-│   ├── Loops/                           # Loopファイル配置先
-│   ├── Digests/                         # Digest出力先
-│   │   ├── 1_Weekly/
-│   │   │   ├── W0001_タイトル.txt       # RegularDigest
-│   │   │   └── Provisional/             # 次回確定用
-│   │   ├── 2_Monthly/ ... 8_Centurial/  # 同様の構造
-│   │   └── (各階層にProvisional/あり)
-│   └── Essences/                        # GrandDigest配置先
-│       ├── GrandDigest.txt
-│       └── ShadowGrandDigest.txt
 ├── docs/                                # ドキュメント
 └── CHANGELOG.md                         # 変更履歴
 ```
@@ -188,6 +190,13 @@ scripts/
 │   ├── config_cli.py                # 設定CLIエントリーポイント
 │   ├── digest_setup.py              # @digest-setup CLI (v4.0.0+)
 │   ├── digest_config.py             # @digest-config CLI (v4.0.0+)
+│   ├── digest_entry.py              # /digest エントリーポイント
+│   ├── digest_readiness.py          # Digest確定可否判定CLI
+│   ├── update_digest_times.py       # last_digest_times.json 更新
+│   ├── add_shadow_sources.py        # Shadow source_files 追加
+│   ├── update_shadow_overall.py     # Shadow overall_digest 更新
+│   ├── dream_defrag.py              # /dream-defrag CLI（auto-memory の GC）
+│   ├── auto_dream_scan.py           # auto-memory の所在・概要スキャン
 │   ├── digest_auto/                 # @digest-auto CLI (v5.2.0+パッケージ化)
 │   │   ├── __init__.py              # 公開API
 │   │   ├── models.py                # Issue, LevelStatus, AnalysisResult
@@ -206,7 +215,8 @@ scripts/
 │
 ├── tools/                           # 開発ツール (v4.1.0+)
 │   ├── check_footer.py              # フッター一貫性チェッカー
-│   └── link_checker.py              # Markdownリンクチェッカー
+│   ├── link_checker.py              # Markdownリンクチェッカー
+│   └── validate_json.py             # config JSON スキーマ検証
 │
 └── test/                            # テスト（CIバッジ参照）
 ```

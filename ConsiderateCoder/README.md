@@ -73,6 +73,7 @@ ConsiderateCoder/
 ├── templates/
 │   └── outsource-report.template.html
 ├── tests/
+├── pyproject.toml
 ├── README.md
 └── CHANGELOG.md
 ```
@@ -123,7 +124,7 @@ ConsiderateCoder/
 
 ### 動作要件: 進捗表ツールの有効化（CLI × モデル世代依存）
 
-`/plan-sdd`・`/outsource`・`/dig` と orchestrator は、進捗表の維持に `TodoWrite` を宣言している。`TodoWrite` が属する Todo/task-tracking ツール群（`TodoWrite`、`TaskCreate`/`Get`/`Update`/`List`）は、**Claude Code v2.1.233 で新しい世代のモデルでは既定無効**に変更された。有効・無効は CLI とモデルの**両方**で決まる：
+`/plan-sdd`・`/outsource`・`/dig`・`/refactor` と orchestrator は、進捗表の維持に `TodoWrite` を宣言している。`TodoWrite` が属する Todo/task-tracking ツール群（`TodoWrite`、`TaskCreate`/`Get`/`Update`/`List`）は、**Claude Code v2.1.233 で新しい世代のモデルでは既定無効**に変更された。有効・無効は CLI とモデルの**両方**で決まる：
 
 | Claude Code | モデル | Todo/task ツール |
 |---|---|---|

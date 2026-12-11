@@ -1,6 +1,6 @@
 <!--
   This file is the EpisodicRAG plugin landing page.
-  Last synced: 2026-05-31
+  Last synced: 2026-07-29
 -->
 English | [日本語](README.md)
 

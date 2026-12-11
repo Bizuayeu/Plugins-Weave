@@ -1,4 +1,4 @@
-<!-- Last synced: 2026-07-04 -->
+<!-- Last synced: 2026-12-11 -->
 English | [日本語](README.md)
 
 # Plugins-Weave
@@ -135,14 +135,13 @@ Recreates claude.ai's Project feature for Claude Code. Automatically injects fil
 
 - **Format-agnostic**: Supports text, PDF, images, Office docs, URLs — anything you point it at
 - **Profile system**: Switch file sets per project for context separation
-- **Interactive setup**: `@context-preload` auto-detects setup state and guides you through
+- **Interactive setup**: `/context-preload` auto-detects setup state and guides you through
 
 #### Main Commands
 
 | Command | Description |
 |---------|-------------|
-| `@context-preload` | Setup & management (auto-detects state) |
-| `/context-preload` | List, test, add, remove sources |
+| `/context-preload` | Setup & management (auto-detects state) / list, test, add, remove sources |
 
 → [Quick Start](ContextPreloader/CLAUDE.md) / [Command Spec](ContextPreloader/commands/context-preload.md)
 

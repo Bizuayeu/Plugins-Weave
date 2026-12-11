@@ -173,6 +173,7 @@ python -m scripts
 python -m scripts --profile weave
 
 # CLI管理
+python -m scripts status
 python -m scripts list
 python -m scripts add --path P --label L
 python -m scripts remove --id ID

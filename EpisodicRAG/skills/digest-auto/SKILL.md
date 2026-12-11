@@ -49,7 +49,7 @@ EpisodicRAG システムの現在の状態を分析することで、
 
 ```
 TodoWrite items:
-1. システム状態取得 - digest_auto.pyを実行
+1. システム状態取得 - python -m interfaces.digest_auto を実行
 2. 結果解釈 - JSONを解析して問題を特定
 3. ユーザー報告 - テキストで状態を報告
 4. 推奨アクション提示 - /digestや/digest {level}を推奨
@@ -62,7 +62,7 @@ TodoWrite items:
 | 3 | ユーザー報告 | Claude がテキストで報告 |
 | 4 | 推奨アクション提示 | `/digest` や `/digest {level}` を推奨 |
 
-**配置先**: `scripts/interfaces/digest_auto.py`
+**配置先**: `scripts/interfaces/digest_auto/`（パッケージ、入口は `__main__.py`）
 
 ---
 

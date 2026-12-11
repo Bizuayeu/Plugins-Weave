@@ -27,15 +27,15 @@ Clean Architecture 4層構造:
 ## Data Flow
 
 ```
-Stop hook (command型) → stop_hook_handler.py
+Stop hook (command型) → hooks/stop_handler.py → stop_hook_handler.py
   ロック確認:
     ロックあり（同session + 60秒以内）→ approve + ロック削除
-    ロックなし or 期限切れ → block + ロック書き出し + systemMessage注入
+    ロックなし or 期限切れ → block + ロック書き出し + reason＋systemMessage注入
       ↓
 メインエージェント（自己評価）
-  → python emotion_writer.py '{"calm":2,...}'
+  → python hooks/emotion_writer_launcher.py '{"calm":2,...}'
       ↓
-emotion_writer.py → EmotionVector → atomic write → emotion_state.json
+emotion_writer_launcher.py → emotion_writer.py → EmotionVector → atomic write → emotion_state.json
       ↓
 statusline.py → emotion_state.json読み → emoji表示
 ```

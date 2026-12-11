@@ -46,6 +46,7 @@ EpisodicRAGは、会話ログ（Loopファイル）を階層的にダイジェ�
 | `/digest` | 新規Loop検出・分析（記憶定着） |
 | `/digest weekly` | Weekly Digest確定 |
 | `/digest monthly` | Monthly Digest確定 |
+| `/dream-defrag` | auto-memory の剪定（引く dream＝GC、50件超で推奨） |
 
 > 📖 詳細: [commands/digest.md](../commands/digest.md)
 
@@ -116,10 +117,13 @@ EpisodicRAG/
 ```text
 ~/.claude/plugins/.episodicrag/
 ├── config.json          # 設定ファイル（必須）
-├── Loops/               # Loopファイル（config.jsonで変更可）
-├── Digests/             # Digestファイル（config.jsonで変更可）
-└── Identities/          # Identityファイル（config.jsonで変更可）
+└── data/
+    ├── Loops/           # Loopファイル（config.jsonで変更可）
+    ├── Digests/         # Digestファイル（config.jsonで変更可）
+    └── Essences/        # GrandDigest配置先（config.jsonで変更可）
 ```
+
+Identityファイルは任意（`paths.identity_file_path`、既定は `null`）。
 
 ### アクセス方法
 
@@ -130,7 +134,7 @@ from infrastructure.config import get_persistent_config_dir
 config_dir = get_persistent_config_dir()  # ~/.claude/plugins/.episodicrag/
 
 # 設定ファイルパスの取得
-from infrastructure.config import get_config_path
+from infrastructure.config.persistent_path import get_config_path
 
 config_path = get_config_path()  # ~/.claude/plugins/.episodicrag/config.json
 ```

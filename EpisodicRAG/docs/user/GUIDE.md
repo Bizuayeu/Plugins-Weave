@@ -33,6 +33,7 @@
 | `@digest-auto` | システム状態確認と推奨アクション | 定期的に、または迷ったとき |
 | `@digest-setup` | 初期セットアップ | 初回のみ |
 | `@digest-config` | 設定変更 | threshold変更したいとき |
+| `@wakeup` | 長期記憶のロードと人格ディレクティブの適用（要 `wakeup.config.json`・Read token） | claude.ai のセッション開始時 |
 
 > **v4.0.0+**: スキルはPythonスクリプトとしても実行可能:
 > `python -m interfaces.digest_auto` / `digest_setup` / `digest_config`
