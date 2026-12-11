@@ -745,7 +745,7 @@ jobs:
           python-version: "3.10"
 
       - name: Install mypy
-        run: pip install mypy==2.3.0
+        run: pip install mypy==2.3.0 pytest
 
       # strict は ConsiderateCoder/pyproject.toml の [tool.mypy] が SSoT。
       - name: Run mypy
