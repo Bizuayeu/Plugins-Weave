@@ -11,11 +11,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 目次 / Table of Contents
 
-- [v5.x](#5111---2026-09-29)
+- [v5.x](#5112---2026-12-11)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x以前)](#archive-v2x-and-earlier)
 - [バージョニング規則](#バージョニング規則)
+
+---
+
+## [5.11.2] - 2026-12-11
+
+`tools/check_footer` が `_footer.md` を見つけられるようにし、文書を実体に合わせる。
+
+### Fixed
+
+- **`scripts/tools/check_footer.py`** — 既定の探索先をプラグイン直下の `_footer.md` から `.claude/_footer.md` へ。
+  `_footer.md` は 2025-12-16 に `.claude/` へ移っており、`python -m tools.check_footer` は見つからずに exit 2 で止まっていた。
+  既定の探索先で実体を見つけることを固定するテスト（`TestDefaultFooterLocation`）を足した（直す前は exit 2 で落ちる）。
+  `CONTRIBUTING.md` / `CONTRIBUTING.en.md` の `_footer.md` も `.claude/_footer.md` と書く。
+  なお今の `_footer.md` は適用ファイルの一覧を持たないので、検査の結果は `0/0 files OK` になる
+
+### Changed
+
+文書を実体に合わせる（振る舞いは変えない）。
+
+- **`.claude/CLAUDE.md`** — コマンド表に `/dream-defrag`。永続化パスの構成図は Loops / Digests / Essences を `data/` の下に置き、
+  Identity ファイルは任意（`paths.identity_file_path`、既定は `null`）と書く。`get_config_path` の import 元を
+  `infrastructure.config.persistent_path` へ
+- **`docs/dev/ARCHITECTURE.md`** — 構成図の `data/` を永続化パス（`~/.claude/plugins/.episodicrag/`）の下へ移し、
+  プラグイン本体を `~/.claude/plugins/marketplaces/plugins-weave/EpisodicRAG/`、`CLAUDE.md` を `.claude/` の下と書く。
+  `skills/wakeup/`、`interfaces/` の CLI 7 本、`tools/validate_json.py` を足した
+- **`docs/user/GUIDE.md`** — スキル表に `@wakeup`
+- **`skills/digest-auto/SKILL.md`** — 実行は `python -m interfaces.digest_auto`、配置先はパッケージ `scripts/interfaces/digest_auto/`
+- **`GLOSSARY.en.md`** — 日本語版にある `wakeup.config.json` と wakeup の用語（Startup Directive / Read PAT / Write PR Flow）を足した
 
 ---
 

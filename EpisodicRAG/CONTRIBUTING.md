@@ -350,7 +350,7 @@ No issues identified.
 
 ### フッターチェッカー（check_footer.py）
 
-各ドキュメントのフッターが `_footer.md` で定義された形式と一致しているかを検証します。
+各ドキュメントのフッターが `.claude/_footer.md` で定義された形式と一致しているかを検証します。
 
 ```bash
 cd plugins-weave/EpisodicRAG/scripts
@@ -530,7 +530,7 @@ python -m pytest test/ -v
 | 情報 | SSoT（正規の定義場所） | 参照方法 |
 |------|----------------------|----------|
 | 用語・概念定義 | [GLOSSARY.md](GLOSSARY.md)（用語集） | `> 📖 詳細: [用語集](../../GLOSSARY.md#セクション名)` |
-| フッター | `_footer.md` | 各ドキュメント末尾で統一 |
+| フッター | `.claude/_footer.md` | 各ドキュメント末尾で統一 |
 | 設定仕様 | [api/config.md](docs/dev/api/config.md) | リンクで参照 |
 
 #### バージョンのSSoT

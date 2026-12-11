@@ -2,6 +2,26 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.19.2] - 2026-12-11 — cron の例を UTC へ、文書を実体に合わせる
+
+### Fixed
+
+- **「9-17 時勤務」の cron の例を UTC の式へ** — `README.md`・`skills/telegram-secretary/SKILL.md`・`docs/ROUTINE_PROMPT.md`
+  の例 `0 9-16 * * 1-5` は JST の書き方だったが、cloud routine の cron は UTC で読まれる。`0 0-7 * * 1-5`
+  （JST 9–16 時 ＝ UTC 0–7 時）にし、cron は UTC の旨を添えた（`docs/SETUP.md` は既にこの形）。`ROUTINE_PROMPT.md`
+  は Cron の行の式と注記だけを変えた。旧い例のまま登録した routine は JST 18 時〜翌 1 時に起動するので、Cron を直す
+
+### Changed
+
+文書を実体（`scripts/main.py` の引数・`bootstrap.sh` の窓）に合わせる。コードは変えていない。
+
+- `README.md` の本番の常駐設定の窓を 540s から 450s へ
+- CLI 表に、在るのに書かれていなかった引数を足した：`test --chat-id [--text]`（README・SKILL.md）、`wal-push [--message]`（README）、
+  `knowledge search … [--topic-width N]`（README・`commands/telegram-secretary.md`）
+- `SKILL.md` の `knowledge search` の参照先を「ROUTINE_PROMPT Step 11」から「Step 5 の項目 11」へ
+- `docs/ROUTINE_PROMPT.md` (1.5) の registry kind を「individuals/tasks/knowledge/abilities」から「8 表」へ。`docs/SECURITY.md` の
+  WAL の PII 範囲も「管理表の全表（機微 PII の PROFILE を含む）」と書く
+
 ## [1.19.1] - 2026-09-29 — 推奨モデルを Opus 5.5 へ
 
 ### Changed

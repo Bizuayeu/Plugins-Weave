@@ -12,11 +12,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Table of Contents
 
-- [v5.x](#5111---2026-09-29)
+- [v5.x](#5112---2026-12-11)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x and earlier)](#archive-v2x-and-earlier)
 - [Versioning Rules](#versioning-rules)
+
+---
+
+## [5.11.2] - 2026-12-11
+
+Let `tools/check_footer` find `_footer.md`, and align the documents with what the code does.
+
+### Fixed
+
+- **`scripts/tools/check_footer.py`** — the default location is now `.claude/_footer.md` instead of `_footer.md` at the plugin root.
+  `_footer.md` moved into `.claude/` on 2025-12-16, so `python -m tools.check_footer` stopped with exit 2, not finding it.
+  A test (`TestDefaultFooterLocation`) pins that the default location finds the real file (it fails with exit 2 before the fix).
+  `CONTRIBUTING.md` / `CONTRIBUTING.en.md` now name `.claude/_footer.md` as well.
+  The current `_footer.md` lists no target files, so the check reports `0/0 files OK`
+
+### Changed
+
+Documents aligned with the code (no change in behavior).
+
+- **`.claude/CLAUDE.md`** — the command table lists `/dream-defrag`. The persistent-path tree puts Loops / Digests / Essences under `data/`,
+  and states that the identity file is optional (`paths.identity_file_path`, default `null`). `get_config_path` is imported from
+  `infrastructure.config.persistent_path`
+- **`docs/dev/ARCHITECTURE.md`** — the tree moves `data/` under the persistent path (`~/.claude/plugins/.episodicrag/`), places the plugin
+  at `~/.claude/plugins/marketplaces/plugins-weave/EpisodicRAG/` and `CLAUDE.md` under `.claude/`, and adds `skills/wakeup/`,
+  the seven CLIs under `interfaces/`, and `tools/validate_json.py`
+- **`docs/user/GUIDE.md`** — the skill table lists `@wakeup`
+- **`skills/digest-auto/SKILL.md`** — run it with `python -m interfaces.digest_auto`; it lives in the package `scripts/interfaces/digest_auto/`
+- **`GLOSSARY.en.md`** — adds `wakeup.config.json` and the wakeup terms (Startup Directive / Read PAT / Write PR Flow) that the Japanese version already had
 
 ---
 

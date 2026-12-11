@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1] - 2026-12-11
+
+### Changed
+
+- `CLAUDE.md` の Data Flow を実体に合わせた：Stop hook は `hooks/stop_handler.py` を経て `stop_hook_handler.py` へ、
+  block 時の注入は `reason` と `systemMessage`、自己評価の書き込みは `hooks/emotion_writer_launcher.py` を経て
+  `emotion_writer.py` へ
+
 ## [1.4.0] - 2026-08-25
 
 静的チェックをワークスペース基準へ揃える。挙動の変更は無い（`path_resolver` の候補探索は

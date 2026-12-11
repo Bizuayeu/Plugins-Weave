@@ -537,3 +537,19 @@ class TestMain:
                 else:
                     # モックのセットアップが不完全でも最低限の検証
                     assert exc_info.value.code in (0, 1, 2)
+
+
+class TestDefaultFooterLocation:
+    """main() の既定の探索先"""
+
+    def test_main_finds_actual_footer_md(self, monkeypatch, capsys) -> None:
+        """既定の探索先で実体の _footer.md（EpisodicRAG/.claude/）を見つける"""
+        from tools.check_footer import main
+
+        monkeypatch.setattr("sys.argv", ["check_footer.py", "--quiet"])
+
+        with pytest.raises(SystemExit) as exc_info:
+            main()
+
+        # 2 は _footer.md が見つからない（または定義が読めない）ときの終了コード
+        assert exc_info.value.code != 2, capsys.readouterr().err

@@ -287,7 +287,7 @@ def main() -> None:
     # パス設定
     scripts_path = Path(__file__).parent.parent
     episodic_rag_path = scripts_path.parent
-    footer_md_path = episodic_rag_path / "_footer.md"
+    footer_md_path = episodic_rag_path / ".claude" / "_footer.md"
     base_path = episodic_rag_path.parent  # plugins-weave/
 
     try:

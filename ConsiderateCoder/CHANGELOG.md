@@ -2,6 +2,12 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.9.2] - 2026-12-11
+
+### Changed
+
+- README を実体に合わせた：`TodoWrite` を宣言するコマンドの一覧に `/refactor` を足し、構成図に `pyproject.toml` を足した
+
 ## [1.9.1] - 2026-12-01
 
 ### Fixed

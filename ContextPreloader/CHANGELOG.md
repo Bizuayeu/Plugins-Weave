@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1] - 2026-12-11
+
+### Changed
+
+- `CLAUDE.md` の CLI 管理の例に、在るのに書かれていなかった `python -m scripts status`（セットアップ状態の確認）を足した
+
+---
+
 ## [1.1.0] - 2026-08-25 — 静的チェックの配線と os.path → pathlib 移行
 
 本プラグインは CI が pytest しか回しておらず、ruff も mypy も持たなかった。規約はワークスペースの

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3] - 2026-12-11
+
+### Fixed
+
+- **`EXPORTER_VERSION` 同期漏れ（再発）**: v0.2.2 で `src/content.js` の `EXPORTER_VERSION` が 0.2.1 のまま残り、Loop ヘッダの `Exporter: Fuhito v…` 行に古い版が出ていた。本版で manifest.json と再同期し、両者の一致を確かめるテスト `test/exporter_version.test.js` を足した（直す前の 0.2.1 対 0.2.2 で落ちることを確認、テスト 83→84 green）。書き出し済みの Loop のヘッダは直さない
+- **README の無い計画書への参照を外した**: スコープの非対応範囲の参照先を、track されない `IMPLEMENTATION_PLAN.md` から要件定義書 §8 の Phase 2・3 へ移し、実装計画の所在を書いた一文を削った
+
 ## [0.2.2] - 2026-09-25
 
 ### Fixed

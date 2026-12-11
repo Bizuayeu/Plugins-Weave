@@ -12,7 +12,7 @@
       "name": "EpisodicRAG",
       "source": "./EpisodicRAG",
       "description": "Hierarchical Episodic Memory Generator (8-layer, 100-year span)",
-      "version": "5.11.1",
+      "version": "5.11.2",
       "author": {
         "name": "Weave @ EpisodicRAG"
       },
@@ -75,7 +75,7 @@
       "name": "ContextPreloader",
       "source": "./ContextPreloader",
       "description": "Session context preloader - recreates claude.ai Project feature for Claude Code",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": {
         "name": "Weave @ ContextPreloader"
       },
@@ -96,7 +96,7 @@
       "name": "EmotionPulse",
       "source": "./EmotionPulse",
       "description": "Model emotion vector display for Claude Code statusline",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": {
         "name": "Weave @ EmotionPulse"
       },
@@ -117,7 +117,7 @@
       "name": "TelegramSecretary",
       "source": "./TelegramSecretary",
       "description": "Telegram Bot API の long-polling を cloud routine 上で常駐させ、認可済みチャットからのメッセージに秘書エージェント（SecretaryRole）が即応する対話チャネル",
-      "version": "1.19.1",
+      "version": "1.19.2",
       "author": {
         "name": "Weave @ TelegramSecretary"
       },
@@ -138,7 +138,7 @@
       "name": "ConsiderateCoder",
       "source": "./ConsiderateCoder",
       "description": "Development methodology plugin: Clean Architecture x TDD x three-tier delegation (communicator / orchestrator / worker) with /plan-sdd, /outsource, /dig and /refactor commands",
-      "version": "1.9.1",
+      "version": "1.9.2",
       "author": {
         "name": "Weave @ ConsiderateCoder"
       },
