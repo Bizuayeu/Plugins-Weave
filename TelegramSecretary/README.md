@@ -64,7 +64,7 @@ python scripts/main.py poll --timeout 5
 python scripts/main.py lease acquire
 python scripts/main.py watch --exit-on-message --max-duration 30 --timeout 5
 #   → メッセージが来たサイクルで即 exit 0／無ければ 30 秒の窓満了で exit 0
-#   （本番の常駐設定＝4h 枠・540s 窓は ROUTINE_PROMPT.md 参照）
+#   （本番の常駐設定＝4h 枠・450s 窓は ROUTINE_PROMPT.md 参照）
 python scripts/main.py lease release
 ```
 
@@ -101,7 +101,7 @@ python scripts/main.py lease release
 | `proactive-send --chat-id --text-file [--file ...] [--reply-to] [--owner]` | 秘書からの能動送信（inbound 非依存の outbound push、offset 非干渉）。**`--update-id` 無し**が send-reply との差分。`--file` で添付、`--reply-to` で threading | 0, 1=送信失敗, 2=添付不正, 3=auth, 4=lease |
 | `render-pdf --path (--text \| --pages N-M)` | 受信済み PDF のオンデマンド抽出（`--text`=全文テキスト / `--pages`=指定ページ画像化） | 0, 2=不在/引数不正 |
 | `lint-numbers <path>` | 納品物・handoff（原稿 md）の裸数値スキャン。数字を含む各行に計器トークン（`実測` / `見込み` / `出典` 等の出所マーカー）が同じ行にあるかを二値判定し JSON 1 行で emit（`path` / `number_lines` / `covered` / `bare` / `bare_lines`）。presence の検査であって正しさの検査ではない。read-only、裸 0 件でも 1 行出す。裸の有無は exit code でなく JSON の値（DESIGN §3.13） | 0=OK（裸の有無に依らず）, 2=不在/不可読 |
-| `test --chat-id` | 疎通テスト（owner chat に ping 送信） | 0, 1, 3 |
+| `test --chat-id [--text]` | 疎通テスト（owner chat に ping 送信） | 0, 1, 3 |
 | `cleanup-media` | retention 超過の保存 media を削除（`watch` は自動発火、手動/cron 用） | 0, 2 |
 | `individuals\|tasks\|knowledge\|subjects\|abilities\|profile\|goals\|steps {list\|get\|add\|remove\|import}` | 管理表 CRUD（8 表、値オブジェクトで入力検証、不正は exit 2）。`add` / `import` はトップレベル未知キーを exit 2 で弾く（fail-closed。read 経路は警告どまりで読める）、`import --json-file` は全件置換（全件検証→置換ゆえ 1 件でも不正なら無置換）。`registry_sync` 有効時は add/remove/import 後に commit&push | 0, 2 |
 | `orientation [--notes-tail N] [--topic-width N] [--handoff-latest N] [--handoff-cap N] [--knowledge-category CAT] [--knowledge-latest N] [--knowledge-subject ID] [--profile-cap N] [--individuals-cap N] [--abilities-cap N] [--goals-cap N] [--tasks-latest N] [--steps-latest N] [--artifacts-latest N]` | 起動時オリエンテーションのダイジェスト（role + 8表の件数/バイト数 + outbound の最終送信確定行〔WAL の done 最新 `created_at` と pending 件数、v1.16.0〕 + 小表全文〔goals〕 + individuals / abilities / profile / tasks / subjects / steps の一行索引と active の notes 末尾 + **tasks.notes 直後の `## artifacts`**〔active タスクごとの採択済み成果物のファイル名、`--artifacts-latest N` で群ごとに頭打ち。中身は開かない、v1.17.0〕 + knowledge 索引 + handoff 最新ブロック）を emit。幅の単位は UTF-8 バイトで丸めは文字境界、出力はレコード長に依存せず有界（DESIGN §3.12）。`--knowledge-category` で索引を category 完全一致に絞る（見出しの `N of M` に全件数が残る）、`--knowledge-subject` で subjects の要素一致に絞る、`--knowledge-latest` で新しい順 N 件に頭打ち（併用時は category → subject → latest の順）。`--individuals-cap` / `--profile-cap` / `--abilities-cap` は索引行の自由記述 1 列（`context_notes` / `content` / `guidance`）の頭の幅（individuals は v1.18.0、profile / abilities は v1.19.0、未指定なら 120。件数絞りは無く全件）、`--goals-cap` は goals の notes を丸めるバイト上限（未指定なら全文）、`--tasks-latest` は tasks 一行要約の**終端（done / cancelled 等）だけ**を新しい順 N 件に絞り（active は件数絞りの対象外＝常に全件、v1.15.2。notes も載った集合の active に連動）、`--steps-latest` は steps 索引を新しい順 N 件に絞る（`--steps-latest` は未指定なら全件。索引行の頭の幅 3 つ〔`--individuals-cap` / `--profile-cap` / `--abilities-cap`、未指定なら 120〕を除き、いずれも未指定＝全文・全件。意味論の正典は SKILL.md と DESIGN §3.12）。digest の総バイトは毎回 stderr に `orientation digest: N bytes` として出る（25,600 超は警告付き、stdout・exit code は不変） | 0, 2=設定欠損 |
@@ -110,7 +110,7 @@ python scripts/main.py lease release
 | `handoff-archive <name>...` | 消化済みの申し送りブロックを `handoff/archive/` へ移して卒業させる（以後 orientation に載らない）。移動後は `artifacts-sync` 経路で push。不正名・不在・archive 側の同名既存は何も移動せず exit 2 | 0=OK（push 失敗は stdout の `pushed=False`、commit はローカルに残り次回再送）, 1=同期処理の例外, 2=不正/不在 |
 | `role-status` | PROFILE/GOALS から現在の役割（secretary/butler/coach/anego＝守護霊）をデータ駆動で判定し JSON 1行を emit | 0 |
 | `registry-sync` | 起動時に固定ブランチから管理表を fetch（`registry_sync` 有効時のみ、無効は no-op） | 0, 1 |
-| `wal-append --kind <...> (--json\|--json-file)` / `wal-push` / `wal-redo` / `wal-drop --kind --key` | WAL（言行一致）: 登録系返信の前に intent を先行 push（must-succeed）、起動時に未反映分を registry へ redo。`wal-append` と `wal-redo` は管理表 `add` と同じ検証を通し、不正は入口なら exit 2（ログを書く前に停止）、redo なら `dead` へ隔離（exit 0・stderr に理由）。`wal-drop` は dead を明示的に畳む（pending は落とせない）。`registry_sync` 有効時のみ | 0, 1=push失敗, 2 |
+| `wal-append --kind <...> (--json\|--json-file)` / `wal-push [--message]` / `wal-redo` / `wal-drop --kind --key` | WAL（言行一致）: 登録系返信の前に intent を先行 push（must-succeed）、起動時に未反映分を registry へ redo。`wal-append` と `wal-redo` は管理表 `add` と同じ検証を通し、不正は入口なら exit 2（ログを書く前に停止）、redo なら `dead` へ隔離（exit 0・stderr に理由）。`wal-drop` は dead を明示的に畳む（pending は落とせない）。`registry_sync` 有効時のみ | 0, 1=push失敗, 2 |
 
 `--owner` は省略可（`source bootstrap.sh` で env 経由自動同期、緊急時の上書きにのみ使用）。
 
