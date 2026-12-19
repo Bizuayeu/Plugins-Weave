@@ -15,7 +15,7 @@
   window.__fuhitoContentLoaded = true;
 
   // Keep in sync with manifest.json "version".
-  const EXPORTER_VERSION = "0.2.4";
+  const EXPORTER_VERSION = "0.2.5";
 
   const CHAT_PATH_RE = /^\/chat\/([0-9a-fA-F-]+)/;
 
@@ -142,7 +142,7 @@
     const shown = warnings.slice(0, 3);
     const rest = warnings.length - shown.length;
     const lines = shown.map((w) => `- ${w}`);
-    if (rest > 0) lines.push(`...ほか${rest}件`);
+    if (rest > 0) lines.push(`...ほか${rest}件（全件は DevTools のコンソール）`);
     return `\n警告 (${warnings.length}件):\n${lines.join("\n")}`;
   }
 
@@ -178,6 +178,8 @@
 
       const freshnessLine = result.freshness ? `鮮度: ${result.freshness}` : "鮮度: 不明";
       const countsLine = `human ${result.counts.human} / assistant ${result.counts.assistant}`;
+      // The toast shows only the first 3 warnings; the console keeps all of them.
+      if (result.warnings.length > 0) console.warn(`[Fuhito] 警告 (${result.warnings.length}件):\n${result.warnings.join("\n")}`);
       showToast(
         `保存しました: ${result.filename}\n${countsLine}\n${freshnessLine}${formatWarnings(result.warnings)}`,
         "success"
