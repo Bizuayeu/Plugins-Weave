@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.4] - 2026-12-19
+
+### Fixed
+
+- **スキーマドリフト第六号〜第九号 `is_multiplayer`・`misty_jelly`・`offers_allowed`・`unavailable_actions` の警告ノイズ解消**: L00620 エクスポートで同時に出現した会話トップレベルの後付けフィールドを既知フィールド台帳に登録。実測記録は `docs/SCHEMA_NOTES.md` §3.1
+
 ## [0.2.3] - 2026-12-11
 
 ### Fixed

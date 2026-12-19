@@ -140,12 +140,16 @@ test("fetchConversation warns on an unknown field inside a chat_messages[] eleme
   assert.ok(warnings.some((w) => /mystery_msg_field/.test(w) && w.includes(conv.chat_messages[0].uuid)));
 });
 
-test("fetchConversation does not warn on ledger-registered drift fields (input_mode, compaction_summary, has_assistant_outputs, is_archived, workspace_upgraded)", async () => {
+test("fetchConversation does not warn on ledger-registered drift fields (input_mode, compaction_summary, has_assistant_outputs, is_archived, workspace_upgraded, is_multiplayer, misty_jelly, offers_allowed, unavailable_actions)", async () => {
   const org = loadFixture("organizations.json");
   const conv = loadFixture("conversation_tree.json");
   conv.has_assistant_outputs = true; // schema drift #3 (2026-09-20)
   conv.is_archived = false; // schema drift #4 (2026-09-25)
   conv.workspace_upgraded = false; // schema drift #5 (2026-09-25)
+  conv.is_multiplayer = false; // schema drift #6 (2026-12-19)
+  conv.misty_jelly = false; // schema drift #7 (2026-12-19)
+  conv.offers_allowed = false; // schema drift #8 (2026-12-19)
+  conv.unavailable_actions = []; // schema drift #9 (2026-12-19)
   conv.chat_messages[0].input_mode = "keyboard"; // schema drift #1 (2026-07-16)
   conv.chat_messages[1].compaction_summary = "summary of compacted context"; // schema drift #2 (2026-07-18)
   const fetchFn = createDispatchFetch({ orgBody: org, conversationBody: conv });
