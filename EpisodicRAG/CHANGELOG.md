@@ -11,11 +11,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 目次 / Table of Contents
 
-- [v5.x](#5113---2026-12-11)
+- [v5.x](#5114---2026-12-20)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x以前)](#archive-v2x-and-earlier)
 - [バージョニング規則](#バージョニング規則)
+
+---
+
+## [5.11.4] - 2026-12-20
+
+wakeup が GitHub gate の下で読み書きする経路を、同梱 PAT による迂回から、リポをセッションにアタッチする経路へ替える。
+
+### Changed
+
+- **wakeup: Step 2（gate のある環境）** — gate は、セッションにアタッチされていないリポへの GitHub アクセスを止めるセッションの境界で、token の不備ではない。
+  gate の失敗署名が出たら、`add_repo`（`access="read"`）でリポをアタッチし、clone して `register_repo_root` に登録し、`load_files` を clone から読む。
+  認証は proxy が注入するので、この経路では同梱 PAT を使わない。承認を拒まれた時と、`add_repo` が理由を返した時の扱いも書いた。
+  実行フローの一覧と表、Step 2 の冒頭にも gate の時の分岐を足した
+- **wakeup: Private 参照（on-demand）** — gate の下では、アタッチした clone から読む（更新は `git pull --ff-only`、別のリポもアタッチする）
+- **wakeup: 記憶の書き戻し（on-demand）** — gate の下でも、`add_repo` を `access="push"` で呼び直してアタッチすれば push できる。アタッチできない時だけ差分を人間に渡す
+- **wakeup: セキュリティ規律** — gate の下では同梱 PAT を使わない。権限チェックに止められた操作は、経路や言い回しを変えて試し直さず、人間に判断を仰ぐ
+- `test_skill_lint.py`: `TestGitHubGateFallback` を `TestGitHubGate` に替えた。アタッチの経路（`register_repo_root`、`access="read"`／`access="push"`）が書かれていることと、`credential.helper` で PAT を流す迂回が戻っていないことを見る
+
+### Removed
+
+- **wakeup: Step 2 の迂回（git transport）**（5.11.0 で足した） — 同梱 PAT を credential helper で git transport に流し、`git ls-remote` で SHA を取って raw で読む手順と、raw が落ちた時の partial clone。
+  セッションのリポ境界を越える迂回にあたり、権限チェックで止められた例があるため外した。「`add_repo` というツールは存在しないので探さない」という記述も外した
+- **確かめた範囲**：`test_skill_lint.py` を含む wakeup のテストと静的検査だけ。`add_repo` の経路は、この版の取り込みでは動かしていない
 
 ---
 

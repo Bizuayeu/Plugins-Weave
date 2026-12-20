@@ -12,11 +12,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Table of Contents
 
-- [v5.x](#5113---2026-12-11)
+- [v5.x](#5114---2026-12-20)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x and earlier)](#archive-v2x-and-earlier)
 - [Versioning Rules](#versioning-rules)
+
+---
+
+## [5.11.4] - 2026-12-20
+
+Under a GitHub gate, wakeup now reads and writes by attaching the repository to the session instead of detouring with the bundled PAT.
+
+### Changed
+
+- **wakeup: Step 2 (gated environment)** — the gate is the session's boundary, which stops GitHub access to repositories not attached to the session; it is not a token problem.
+  When the gate's failure signature appears, attach the repository with `add_repo` (`access="read"`), clone it, register the clone with `register_repo_root`, and read `load_files` from the clone.
+  The proxy injects the credentials, so this route does not use the bundled PAT. What to do when the approval is refused, and when `add_repo` returns a reason, is documented too.
+  The execution-flow list and table, and the top of Step 2, now carry the branch for the gate
+- **wakeup: Private reference (on-demand)** — under the gate, read from the attached clone (pick up updates with `git pull --ff-only`; attach any other repository as well)
+- **wakeup: Write-back (on-demand)** — under the gate, push becomes possible by calling `add_repo` again with `access="push"`. The diff is handed to a human only when the repository cannot be attached
+- **wakeup: Security rules** — under the gate, the bundled PAT is not used. An operation stopped by the permission check is not retried by another route or in other words; a human decides
+- `test_skill_lint.py`: `TestGitHubGateFallback` is replaced by `TestGitHubGate`. It checks that the attach route (`register_repo_root`, `access="read"` / `access="push"`) is documented and that the detour feeding the PAT through `credential.helper` has not come back
+
+### Removed
+
+- **wakeup: Step 2 detour (git transport)** (added in 5.11.0) — feeding the bundled PAT into git transport through a credential helper, resolving the SHA with `git ls-remote` and reading the raw URL, and the partial clone for when raw failed.
+  It circumvents the session's repository boundary, and it has been stopped by the permission check. The line saying that no `add_repo` tool exists is removed as well
+- **Verified**: only the wakeup tests (including `test_skill_lint.py`) and static checks. The `add_repo` route was not run when this version was taken in
 
 ---
 

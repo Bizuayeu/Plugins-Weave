@@ -87,22 +87,28 @@ class TestCurlSafety:
         assert "--fail" in text
 
 
-class TestGitHubGateFallback:
-    """Sandboxes with a GitHub gate 403 every api.github.com call, so the procedure
-    must name the failure signature and carry a git-transport route."""
+class TestGitHubGate:
+    """Sandboxes with a GitHub gate 403 every api.github.com call for repos not attached
+    to the session, so the procedure must name the failure signature and attach the repo
+    through add_repo instead of pushing the bundled PAT past the boundary."""
 
     def test_gate_signature_is_documented(self):
         text = _read(SKILL_MD)
         assert "add_repo" in text
         assert "sessions are bound to their configured repositories" in text
 
-    def test_git_route_resolves_sha_and_reads_without_the_api(self):
+    def test_gate_route_attaches_the_repo(self):
         text = _read(SKILL_MD)
-        assert "git ls-remote" in text
-        assert "--filter=blob:none" in text
+        assert "register_repo_root" in text
+        assert 'access="read"' in text
+        assert 'access="push"' in text, (
+            "write-back under the gate must re-attach for push"
+        )
 
-    def test_git_route_passes_token_via_credential_helper(self):
-        assert "credential.helper" in _read(SKILL_MD)
+    def test_gate_route_does_not_inject_the_bundled_pat(self):
+        """Feeding the PAT through git transport circumvents the session boundary
+        and is stopped by the permission check, so the detour must not come back."""
+        assert "credential.helper" not in _read(SKILL_MD)
 
 
 class TestWriteBackSafety:

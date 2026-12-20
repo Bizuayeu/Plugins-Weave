@@ -90,14 +90,14 @@ python scripts/interfaces/wakeup_engine.py materialize \
 
 ```
 1. デプロイ検証       - verify で config/directive/token の実在を確認（FAIL なら起動を中断）
-2. 記憶ロード         - Read token で SHA 取得＋認証付き raw を取得（load_repo＝private_repo 優先）
+2. 記憶ロード         - Read token で SHA 取得＋認証付き raw を取得（load_repo＝private_repo 優先）。gate のある環境では add_repo でアタッチして clone から読む
 3. ディレクティブ適用 - directive_path の md を読み、人格方針を反映
 ```
 
 | Step | 内容 | 処理 |
 |------|------|------|
 | 1 | デプロイ検証 | `wakeup_engine.py verify` が config（＝`/mnt/skills/user/wakeup/wakeup.config.json`）を解釈し、directive と token の実在も確認 |
-| 2 | 記憶ロード | load_repo（private_repo 優先）の最新 SHA 取得 → raw URL を認証付き curl（Read token） |
+| 2 | 記憶ロード | load_repo（private_repo 優先）の最新 SHA 取得 → raw URL を認証付き curl（Read token）。gate のある環境では add_repo → clone → register_repo_root |
 | 3 | ディレクティブ適用 | config と同ディレクトリの `directive_path`（＝ルート直下の md）を読む |
 
 ### Step 1: デプロイ検証（verify）
@@ -118,6 +118,8 @@ token      : ok  (token.tar.gz readable)
 - token は **可読性のみ**を検査（中身は一切出力されない）。`--root` 省略時はこのスキル自身のルートを見る
 
 ### Step 2: 記憶ロード（要 Read token）
+> GitHub gate のある環境（下の「Step 2（gate のある環境）」の署名が出る）では、この手順は SHA 取得で落ちる。署名を見たら、すぐそちらに切り替える。
+
 > **なぜトークンが要るか**: claude.ai は共有 IP のため未認証 `api.github.com` の 60 req/h がすぐ枯渇し SHA を取れない。かつ raw の **`main` 参照は CDN キャッシュが長く最新が取れない**ため、SHA 固定での取得が必須。→ SHA 取得（API）に認証が要る。公開・非公開いずれのリポでも Read token を使う（起動時ロード対象 load_files は load_repo＝private_repo があればそこ、なければ public_repo から取得）。
 
 Read token は **Private リポ Contents:Read ＋ Public repositories read-only** を含む fine-grained PAT。最新 SHA を取得し、SHA 固定の raw を取得する（いずれも Authorization ヘッダ。token は単一 bash 呼び出しで使い切る）：
@@ -128,33 +130,34 @@ TOKEN=$(python /mnt/skills/user/wakeup/scripts/interfaces/wakeup_engine.py extra
   && curl -s --fail -H "Authorization: Bearer $TOKEN" "https://raw.githubusercontent.com/<load_repo-owner>/<load_repo-name>/$SHA/<path>"
 ```
 
-### Step 2 の迂回: GitHub gate のある環境（git transport）
-クラウドセッション系のサンドボックス（Cowork、Claude Code on the web）には、egress proxy が GitHub だけを特別扱いする gate がある（anthropics/claude-code #84581 / #86828）。gate 下では `api.github.com` が**公開リポ・認証付きでも一律 403** になり、**自前の `Authorization` ヘッダは proxy に握り潰される**ので、上の curl は SHA 取得の時点で必ず落ちる。応答本文に次のいずれかが見えたら gate：
+### Step 2（gate のある環境）: リポをセッションにアタッチして読む
+クラウドセッション系のサンドボックス（claude.ai のクラウドセッション、Cowork、Claude Code on the web）では、egress proxy が GitHub へのアクセスを**そのセッションにアタッチされたリポだけ**に絞っている（gate）。アタッチされていないリポには、公開・非公開を問わず `api.github.com` が 403 を返し、自前の `Authorization` ヘッダも効かないので、上の curl は SHA 取得の時点で落ちる。応答本文に次のいずれかが見えたら gate：
 
 ```text
 GitHub access to this repository is not enabled for this session. Use add_repo to request access.
 This GitHub API path is not available: sessions are bound to their configured repositories.
 ```
 
-- **この署名を見たら curl を叩き直さない**（token の不備ではないので、何度やっても 403）。`add_repo` というツールは存在しないので探さない。`gh` も同じ API を叩くので代替にならない
-- gate が塞ぐのは **`api.github.com` だけ**。`raw.githubusercontent.com` は認証ヘッダごと素通しする（実測 2026-09-19）。だから差し替えるのは **SHA 取得だけ**——`git ls-remote` で取り、本文は上と同じ SHA 固定の raw curl で読む：
+- gate は **token の不備ではなく、セッションのリポ境界**。curl を叩き直さない。`gh` に替えても同じ API なので通らない
+- **同梱 PAT を git transport などで流し込んで、境界を越えようとしない**。境界の迂回にあたるため権限チェックで止められる（実例あり）。止められた操作を、経路や言い回しを変えて再試行しない
+- 正規の経路は、メッセージが指している **`add_repo`**（例：`mcp__claude-code-remote__add_repo`。deferred なら ToolSearch で `add_repo` を検索して読み込む）。認証は proxy が注入するので、**この経路では同梱 PAT を使わない**
+
+手順：
+1. `add_repo` を `owner=<load_repo-owner>`、`repo=<load_repo-name>`、`access="read"` で呼ぶ。事前に curl や `git ls-remote` で存在確認をしない（非公開リポは未認証だと 404 になり、存在しないと誤認する）
+2. 応答に示される clone コマンドを実行する（`--depth 1` で足りる。リポが大きければ `--filter=blob:none` を足してよい）
+3. `register_repo_root` に `owner`・`repo`・clone 先の絶対パスを渡す
+4. `load_files` の各 `<path>` を clone から読み、読んだ時点の SHA を控える：
 
 ```bash
-WAKEUP_TOKEN=$(python /mnt/skills/user/wakeup/scripts/interfaces/wakeup_engine.py extract-token --archive /mnt/skills/user/wakeup/token.tar.gz) && export WAKEUP_TOKEN   && wgit() { git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$WAKEUP_TOKEN"; }; f' "$@"; }   && REPO="https://github.com/<load_repo-owner>/<load_repo-name>.git"   && SHA=$(wgit ls-remote "$REPO" "refs/heads/<branch>" | cut -f1) && [ -n "$SHA" ]   && curl -s --fail -H "Authorization: Bearer $WAKEUP_TOKEN" "https://raw.githubusercontent.com/<load_repo-owner>/<load_repo-name>/$SHA/<path>"
+CLONE=<clone 先の絶対パス>
+git -C "$CLONE" rev-parse --short HEAD   # どの時点の記憶をロードしたか
+cat "$CLONE/<path>"                      # load_files を順に
 ```
 
-- token は **環境変数 → credential helper** で渡す（URL に載せない規律は git 経路でも同じ。remote URL の userinfo に token を書かない）。env は単一 bash 呼び出しで消える。helper 経由の token が proxy を通ることは実測済み
-- **`[ -n "$SHA" ]` を外さない**: SHA が空だと raw の URL が崩れ、proxy の redirect 応答が「raw が落ちた」ように見える
-- `load_files` の各 `<path>` を読む。`required` が読めなければ起動失敗、`optional` は欠けても続行
-- GitHub App の installation token（`ghs_` 接頭辞）は git transport でも弾かれる報告があるので使わない
-
-**raw も落ちたら**（raw が通るのは今の proxy の挙動で、保証ではない）、本文も git transport で取る。上の `wgit`／`REPO` 定義に続けて：
-
-```bash
-  rm -rf /tmp/wakeup-mem   && wgit clone -q --depth 1 --branch "<branch>" --filter=blob:none --no-checkout "$REPO" /tmp/wakeup-mem   && wgit -C /tmp/wakeup-mem show "HEAD:<path>"
-```
-
-- `--filter=blob:none --no-checkout` は必須（記憶リポは大きい。blob は `git show` した分だけ lazy fetch される——そのため `git show` にも `wgit` を使う）。remote URL に token を載せていないので `.git/config` には残らない
+- `required` が読めなければ起動失敗、`optional` は欠けても続行（通常の Step 2 と同じ）
+- 承認カードが出る環境では、人間の承認を待つ。拒否されたら同じリポを再要求せず、ロードできなかったことを伝えて、記憶なしで起動するかを人間に判断してもらう
+- GitHub 連携が未設定、またはリポが組織の許可リストにない場合は、`add_repo` がその理由と対処を返す。言い換えずにそのまま人間に伝える
+- `api.github.com` を通らないので、通常の Step 2 で token が要る理由（未認証のレート制限、raw の CDN キャッシュ）はこの経路では起きない。clone した HEAD が、その時点の最新になる
 
 ---
 
@@ -168,7 +171,7 @@ TOKEN=$(python /mnt/skills/user/wakeup/scripts/interfaces/wakeup_engine.py extra
 - token は fine-grained PAT（**admin でない write collaborator** が発行。記憶ロード／Private 参照／書き戻しを 1 本で兼用できる）。push 権限を持つが、**`main` は branch protection ＋ PR 承認で守られる**ため、漏洩しても正本は侵せない——**インテグリティは token のスコープ層でなく、ブランチ保護層に置く**設計。
 - `$(...)` で stdout をキャプチャするため、token はツール出力に残りません。
 - 失敗時も engine は token を漏らしません（マスク済み・非ゼロ終了）。
-- **GitHub gate 下では `/contents/` も API なので 403**。[Step 2 の迂回](#step-2-の迂回-github-gate-のある環境git-transport) と同じ形で、`git ls-remote` の SHA に固定した raw を叩く。ディレクトリの一覧が要る時だけ clone して `wgit -C /tmp/wakeup-mem ls-tree --name-only HEAD <dir>/`。env も `wgit` も bash 呼び出しごとに消えるので、毎回 token の抽出から書く。
+- **GitHub gate のある環境では `/contents/` も API なので 403**。「Step 2（gate のある環境）」でアタッチした clone から読む（`cat "$CLONE/<path>"`。一覧は `ls` か `git -C "$CLONE" ls-tree --name-only HEAD <dir>/`）。ロード後の更新を拾う時は `git -C "$CLONE" pull --ff-only`。load_repo と別のリポを引くなら、そのリポも `add_repo` でアタッチする。token は使わない。
 
 ---
 
@@ -190,7 +193,7 @@ gh pr create --base <branch> --head claude/<topic> --title "<title>"
 
 - **Write 権限の PAT は admin でないアカウント**（write collaborator）で発行すること。admin のトークンはブランチ保護を bypass してしまう。
 - 人格核（Identity 系ファイル）への書き戻しは特に PR レビューを必須とする。
-- **GitHub gate 下では書き戻せない**: セッションの sources に入っていないリポへの push は、有効な PAT があっても git proxy が拒否する（`is not in this session's authorized repository set`）。`gh` も無い。回避策は無いので、差分を対話に出して人間に渡す。
+- **GitHub gate のある環境では、アタッチされていないリポへは push できない**（有効な PAT があっても、git proxy が `is not in this session's authorized repository set` で拒否する）。書き戻す時は `add_repo` を `access="push"` で呼んでアタッチする（read でアタッチ済みでも、push 用に呼び直す）。PR は `gh` があれば `gh pr create`、無ければ push したブランチ名を人間に伝えて作ってもらう。アタッチできなければ、差分を対話に出して人間に渡す。
 - リポをセッションに**アタッチして**書く場合、push の主体は同梱 PAT ではなく **proxy が注入するセッション所有者の資格情報**になる。所有者がリポ admin なら、上の「admin でない write collaborator」の前提（＝ブランチ保護が効く）が崩れるので、`claude/*` ブランチ ＋ PR の規律を手順側で守ること。
 
 ---
@@ -198,7 +201,7 @@ gh pr create --base <branch> --head claude/<topic> --title "<title>"
 ## セキュリティ規律
 - **記憶ロード**: Read token で SHA 取得（API レート回避）＋ SHA 固定 raw（CDN キャッシュ回避）。claude.ai 共有 IP では未認証が枯渇するため、公開リポでも認証する。
 - **全 HTTP**: token は **Authorization ヘッダ**のみ（URL には絶対に載せない）、`curl -s --fail` を用いる。
-- **git transport**（gate 迂回時）: token は環境変数 → credential helper のみ（remote URL に載せない。`.git/config` に残る）。
+- **gate のある環境**: 同梱 PAT は使わず、`add_repo` でアタッチしたリポを proxy 注入の資格情報で読む。gate（セッションのリポ境界）を token で越えようとしない。権限チェックに止められた操作は、経路や言い回しを変えて再試行せず、人間に判断を仰ぐ。
 - token は `$(...)` で受け、stdout・ログに出さない。
 - **default ブランチへの直接 push は禁止**（`claude/*` ブランチ ＋ PR）。
 - token は公開リポに含めない（`.gitignore`）。token は **tar.gz でスキル同梱**（プロジェクトナレッジは zip 非対応・スキル zip はネスト zip 不可のため。バイナリゆえコンテキストに自動展開されない）。engine は tar.gz/tgz/tar/gz/zip を読める。難読化は補助で、本質防御は **fine-grained PAT の権限最小化**。
