@@ -2,6 +2,13 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.19.3] - 2026-12-22 — 推奨モデルを Opus 5.6 へ
+
+### Changed
+
+- **`docs/ROUTINE_PROMPT.md` の推奨モデルを `claude-opus-5-5` から `claude-opus-5-6` へ**（任意の欄）。
+  effort の既定は Opus 5.5 と同じ `medium`。指定のしかたも変わらない（[1.19.1]）
+
 ## [1.19.2] - 2026-12-11 — cron の例を UTC へ、文書を実体に合わせる
 
 ### Fixed
