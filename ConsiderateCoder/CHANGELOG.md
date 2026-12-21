@@ -2,6 +2,14 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.9.3] - 2026-12-22
+
+### Changed
+
+- dev-rules の「短く、正確に書く」（KISS）の対象を、コードだけに絞った。文章にも効く範囲の無い簡潔化の指示は、
+  元から簡潔に書く Opus 5.6 では利が小さく、文章を読みにくくすることがある
+  （[Opus 5.6 のプロンプトガイド](https://platform.claude.com/docs/ja/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)）
+
 ## [1.9.2] - 2026-12-11
 
 ### Changed
