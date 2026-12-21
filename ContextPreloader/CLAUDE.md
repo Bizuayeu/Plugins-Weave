@@ -62,7 +62,7 @@ export CONTEXTPRELOADER_PLUGIN_DIR=~/DEV/plugins-weave/ContextPreloader
           {
             "type": "command",
             "command": "python \"~/.claude/hooks/context_preloader.py\"",
-            "timeout": 15000
+            "timeout": 15
           }
         ]
       }

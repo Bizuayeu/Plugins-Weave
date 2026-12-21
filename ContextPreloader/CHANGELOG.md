@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.2] - 2026-12-22
+
+### Fixed
+
+- `CLAUDE.md` の SessionStart hook の見本の `timeout` を `15000` から `15` へ。Claude Code の hook の `timeout` は
+  秒で、`15000` は約 4 時間 10 分になっていた。登録済みの設定は自動では変わらないので、自分の `settings.json` の値を
+  直す（PC の負荷が高いと Python の起動だけで数秒かかる。足りなければ延ばす）
+
+---
+
 ## [1.1.1] - 2026-12-11
 
 ### Changed
