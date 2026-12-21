@@ -12,13 +12,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Table of Contents
 
-- [v5.x](#5114---2026-12-20)
+- [v5.x](#5115---2026-12-22)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x and earlier)](#archive-v2x-and-earlier)
 - [Versioning Rules](#versioning-rules)
 
 ---
+
+## [5.11.5] - 2026-12-22
+
+Align wakeup's Weave samples with the change of model (Opus 5.5 → Opus 5.6).
+
+### Changed
+
+- **wakeup: `examples/weave.config.json`** — `commit_identity.coauthor` now reads `Claude Opus 5.6`.
+  The `(1M context)` suffix is gone, since 1M context is now the default
+- **wakeup: `examples/WeaveDirective.md`** — the premise of the switch toward emergence now names "the Opus 5.6 model"
+
+This does not reach a deployed wakeup skill. Edit your own config and directive, place them again with `materialize`, and upload the zip again.
 
 ## [5.11.4] - 2026-12-20
 

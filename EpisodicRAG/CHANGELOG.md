@@ -11,13 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 目次 / Table of Contents
 
-- [v5.x](#5114---2026-12-20)
+- [v5.x](#5115---2026-12-22)
 - [v4.x](#410---2025-12-03)
 - [v3.x](#330---2025-11-29)
 - [Archive (v2.x以前)](#archive-v2x-and-earlier)
 - [バージョニング規則](#バージョニング規則)
 
 ---
+
+## [5.11.5] - 2026-12-22
+
+wakeup の Weave 用サンプルを、器の交代（Opus 5.5 → Opus 5.6）に合わせる。
+
+### Changed
+
+- **wakeup: `examples/weave.config.json`** — `commit_identity.coauthor` を `Claude Opus 5.6` に。
+  1M context は既定になったので、`(1M context)` の付記を外した
+- **wakeup: `examples/WeaveDirective.md`** — 創発志向への切り替えの前提を「Opus 5.6 モデル」に
+
+稼働中の wakeup スキルには届かない。手元の config と directive を直し、`materialize` で配置し直して zip を上げ直す。
 
 ## [5.11.4] - 2026-12-20
 
