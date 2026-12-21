@@ -75,7 +75,7 @@ Add (or merge) the Stop hook entry into settings.json. The command should point 
       "hooks": [{
         "type": "command",
         "command": "python \"<plugin_dir>/hooks/stop_handler.py\"",
-        "timeout": 5000
+        "timeout": 5
       }]
     }]
   }

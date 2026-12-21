@@ -49,7 +49,8 @@ class TestBuildStopHookEntry:
 
     def test_hook_has_timeout(self) -> None:
         hook = build_stop_hook_entry()["hooks"][0]  # type: ignore[index]
-        assert hook["timeout"] == 5000  # type: ignore[index]
+        # Claude Code の hook の timeout は秒。ミリ秒で書くと 5000 秒（約 83 分）待つ
+        assert hook["timeout"] == 5  # type: ignore[index]
 
     def test_command_contains_stop_handler(self) -> None:
         hook = build_stop_hook_entry()["hooks"][0]  # type: ignore[index]

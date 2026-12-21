@@ -96,7 +96,7 @@
       "name": "EmotionPulse",
       "source": "./EmotionPulse",
       "description": "Model emotion vector display for Claude Code statusline",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "author": {
         "name": "Weave @ EmotionPulse"
       },

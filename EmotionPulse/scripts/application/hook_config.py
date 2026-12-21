@@ -46,7 +46,7 @@ def build_stop_hook_entry() -> dict[str, object]:
             {
                 "type": "command",
                 "command": f'python "{_handler_path()}"',
-                "timeout": 5000,
+                "timeout": 5,
             }
         ],
     }

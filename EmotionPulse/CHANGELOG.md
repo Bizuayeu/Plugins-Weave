@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2] - 2026-12-22
+
+### Fixed
+
+- Stop hook の `timeout` を `5000` から `5` へ（`hook_config.py` と `/setup` の見本）。Claude Code の hook の
+  `timeout` は秒で、`5000` は約 83 分になっていた。登録済みの設定は自動では変わらないので、自分の
+  `settings.json` の値を直す
+
 ## [1.4.1] - 2026-12-11
 
 ### Changed
