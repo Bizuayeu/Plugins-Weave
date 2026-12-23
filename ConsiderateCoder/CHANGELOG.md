@@ -2,6 +2,19 @@
 
 すべての主要な変更をこのファイルに記録する。形式は [Keep a Changelog](https://keepachangelog.com/ja/1.1.0/)、バージョニングは [Semantic Versioning](https://semver.org/lang/ja/) に準拠する。
 
+## [1.10.0] - 2026-12-24
+
+「正典」「SSoT」と呼ぶだけでは、どちらを直すか・もう片方へどう反映するか・食い違ったらどう扱うかが決まらない。
+その三つを書かせる決まりを、書く側（dev-rules）と診断する側（`/refactor`）に足した。考え方は
+[なぜ正本という表現は好ましくないか](https://zenn.dev/nuits_jp/articles/2026-12-24-why-avoid-shohon)（nuits_jp さん）から。
+
+### Added
+
+- dev-rules の General Principles に「『正典』で止めず、関係を書く」。語を禁じる決まりではなく、所在を指すだけの
+  「詳細は X」には要らない
+- `/refactor` の観点 1（SSoT）に二項目。宣言が扱いまで言っているかと、要件と設計のように中身の違う文書を
+  正典と複製の関係で呼んでいないかを見る
+
 ## [1.9.3] - 2026-12-22
 
 ### Changed
